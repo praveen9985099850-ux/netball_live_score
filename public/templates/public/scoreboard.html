@@ -1,0 +1,37 @@
+{% extends 'public/base.html' %}
+
+{% block title %}Scoreboard{% endblock %}
+
+{% block content %}
+    <div hx-get="{% url 'public:scoreboard' match.id %}" hx-trigger="every 5s" hx-swap="outerHTML">
+        <h1 class="mt-4">{{ match.home_team }} vs {{ match.away_team }}</h1>
+        <h2>{{ match.home_score }} - {{ match.away_score }}</h2>
+        <p>Quarter: {{ match.current_quarter }}</p>
+
+        <h3 class="mt-4">Player Stats</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Team</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+                    <th>Intercepts</th>
+                    <th>Turnovers</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in player_stats %}
+                    <tr>
+                        <td>{{ stat.player.name }}</td>
+                        <td>{{ stat.player.team.name }}</td>
+                        <td>{{ stat.goals }}</td>
+                        <td>{{ stat.assists }}</td>
+                        <td>{{ stat.intercepts }}</td>
+                        <td>{{ stat.turnovers }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,11 @@
+from django.shortcuts import render, get_object_or_404
+from .models import Match, PlayerStat
+
+def match_list(request):
+    matches = Match.objects.all()
+    return render(request, 'public/match_list.html', {'matches': matches})
+
+def scoreboard(request, match_id):
+    match = get_object_or_404(Match, pk=match_id)
+    player_stats = PlayerStat.objects.filter(match=match)
+    return render(request, 'public/scoreboard.html', {'match': match, 'player_stats': player_stats})

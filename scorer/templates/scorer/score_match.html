@@ -1,0 +1,92 @@
+{% extends 'public/base.html' %}
+{% load scorer_tags %}
+
+{% block title %}Scoring: {{ match.home_team }} vs {{ match.away_team }}{% endblock %}
+
+{% block content %}
+    <h1 class="mt-4">Scoring: {{ match.home_team }} vs {{ match.away_team }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="col-md-6">
+                <h2>{{ match.home_team.name }}</h2>
+                <div class="mb-3">
+                    <label for="home_score" class="form-label">Score</label>
+                    <input type="number" class="form-control" id="home_score" name="home_score" value="{{ match.home_score }}">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h2>{{ match.away_team.name }}</h2>
+                <div class="mb-3">
+                    <label for="away_score" class="form-label">Score</label>
+                    <input type="number" class="form-control" id="away_score" name="away_score" value="{{ match.away_score }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="current_quarter" class="form-label">Quarter</label>
+            <input type="number" class="form-control" id="current_quarter" name="current_quarter" value="{{ match.current_quarter }}">
+        </div>
+
+        <h3 class="mt-5">Player Statistics</h3>
+
+        <h4>{{ match.home_team.name }}</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+                    <th>Intercepts</th>
+                    <th>Turnovers</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in home_players %}
+                <tr>
+                    <td>{{ player.name }}</td>
+                    {% with stat=stats_dict|get_item:player.id %}
+                    <td><input type="number" name="goals_{{ player.id }}" value="{{ stat.goals|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="assists_{{ player.id }}" value="{{ stat.assists|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="intercepts_{{ player.id }}" value="{{ stat.intercepts|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="turnovers_{{ player.id }}" value="{{ stat.turnovers|default:0 }}" class="form-control"></td>
+                    {% endwith %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h4>{{ match.away_team.name }}</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+                    <th>Intercepts</th>
+                    <th>Turnovers</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in away_players %}
+                <tr>
+                    <td>{{ player.name }}</td>
+                    {% with stat=stats_dict|get_item:player.id %}
+                    <td><input type="number" name="goals_{{ player.id }}" value="{{ stat.goals|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="assists_{{ player.id }}" value="{{ stat.assists|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="intercepts_{{ player.id }}" value="{{ stat.intercepts|default:0 }}" class="form-control"></td>
+                    <td><input type="number" name="turnovers_{{ player.id }}" value="{{ stat.turnovers|default:0 }}" class="form-control"></td>
+                    {% endwith %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary">Update Stats</button>
+        <button type="submit" name="complete_match" class="btn btn-danger">Mark as Complete</button>
+    </form>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'public/base.html' %}
+
+{% block title %}Score a Match{% endblock %}
+
+{% block content %}
+    <h1 class="mt-4">Score a Match</h1>
+    <div class="list-group">
+        {% for match in matches %}
+            <a href="{% url 'scorer:score_match' match.id %}" class="list-group-item list-group-item-action">
+                {{ match.home_team }} vs {{ match.away_team }}
+            </a>
+        {% empty %}
+            <p>No active matches to score.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
