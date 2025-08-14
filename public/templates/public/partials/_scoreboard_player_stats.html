@@ -1,0 +1,24 @@
+<table class="table">
+    <thead>
+        <tr>
+            <th>Player</th>
+            <th>Team</th>
+            <th>Goals</th>
+            <th>Assists</th>
+            <th>Intercepts</th>
+            <th>Turnovers</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stat in player_stats %}
+            <tr>
+                <td>{{ stat.player.name }}</td>
+                <td>{{ stat.player.team.name }}</td>
+                <td>{{ stat.goals }}</td>
+                <td>{{ stat.assists }}</td>
+                <td>{{ stat.intercepts }}</td>
+                <td>{{ stat.turnovers }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

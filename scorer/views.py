@@ -53,3 +53,51 @@ def score_match(request, match_id):
         'stats_dict': stats_dict,
     }
     return render(request, 'scorer/score_match.html', context)
+
+from django.http import HttpResponse
+from django.views.decorators.http import require_POST
+
+@login_required
+@require_POST
+def update_score(request, match_id, team, action):
+    match = get_object_or_404(Match, pk=match_id)
+    if team == 'home':
+        if action == 'inc':
+            match.home_score += 1
+        elif action == 'dec' and match.home_score > 0:
+            match.home_score -= 1
+        match.save()
+        return HttpResponse(match.home_score)
+    elif team == 'away':
+        if action == 'inc':
+            match.away_score += 1
+        elif action == 'dec' and match.away_score > 0:
+            match.away_score -= 1
+        match.save()
+        return HttpResponse(match.away_score)
+    return HttpResponse(status=400)
+
+@login_required
+@require_POST
+def update_quarter(request, match_id, action):
+    match = get_object_or_404(Match, pk=match_id)
+    if action == 'inc' and match.current_quarter < 4:
+        match.current_quarter += 1
+    elif action == 'dec' and match.current_quarter > 1:
+        match.current_quarter -= 1
+    match.save()
+    return HttpResponse(match.current_quarter)
+
+@login_required
+@require_POST
+def update_player_stat(request, match_id, player_id, stat_name):
+    match = get_object_or_404(Match, pk=match_id)
+    player = get_object_or_404(Player, pk=player_id)
+    stat, created = PlayerStat.objects.get_or_create(match=match, player=player)
+
+    value = request.POST.get('value')
+    if value is not None and value.isdigit():
+        setattr(stat, stat_name, int(value))
+        stat.save()
+        return HttpResponse(status=204)
+    return HttpResponse(status=400)
